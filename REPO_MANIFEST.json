@@ -7,7 +7,7 @@
     "analytics.quantrinity.in"
   ],
   "ports": {
-    "analytics-ingest": 4340
+    "analytics-ingest": 4343
   },
   "databases": [
     "quant_analytics"

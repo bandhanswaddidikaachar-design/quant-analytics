@@ -22,7 +22,7 @@ Built strictly outside `quant-platform` per **ADR-031**, licensed under **MIT**,
 
 ## Architecture & Files
 
-- `REPO_MANIFEST.json` — Standalone repo contract (`analytics-ingest` on port `4340`, `quant_analytics` DB, Umami MIT upstream).
+- `REPO_MANIFEST.json` — Standalone repo contract (`analytics-ingest` on port `4343`, `quant_analytics` DB, Umami MIT upstream).
 - `db/001_analytics_schema.sql` — Isolated PostgreSQL schema `quant_analytics` (zero cross-schema foreign keys, zero raw IP/PII columns).
 - `infra/analytics-compose.yml` — Pinned permissive sidecar stack (`umami:postgresql-v2.15.1` MIT, `postgres:17.2-alpine`, `valkey:8.0.2-alpine`).
 - `services/analytics-ingest/` — Zero-dependency Node.js 24 ESM + `node:sqlite` WAL ingestion & analytics API.
@@ -33,7 +33,7 @@ Built strictly outside `quant-platform` per **ADR-031**, licensed under **MIT**,
 # Run unit & integration suite (node --test)
 npm test
 
-# Start analytics-ingest server (default http://127.0.0.1:4340)
+# Start analytics-ingest server (default http://127.0.0.1:4343)
 npm start
 ```
 
@@ -41,6 +41,6 @@ npm start
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `QUANT_ANALYTICS_PORT` | `4340` | HTTP server port |
+| `QUANT_ANALYTICS_PORT` | `4343` | HTTP server port |
 | `QUANT_ANALYTICS_BIND` | `127.0.0.1` | Bind address |
 | `QUANT_ANALYTICS_DB_PATH` | `./data/quant-analytics.sqlite` | SQLite WAL database path |
