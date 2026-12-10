@@ -1,0 +1,15 @@
+{
+  "name": "@quant-analytics/analytics-ingest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-dependency Node 24 ESM privacy-first cookieless analytics ingestion & funnel service",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test tests/analytics-ingest.test.mjs"
+  }
+}

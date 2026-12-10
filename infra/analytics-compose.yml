@@ -1,0 +1,82 @@
+# QuantAnalytics — Pinned Permissive Umami MIT Sidecar Stack (ADR-023, ADR-029, ADR-031)
+# ========================================================================================
+# License Compliance: 100% Permissive OSS only:
+#   - Umami (MIT)                 : Privacy-first cookieless analytics engine
+#   - Postgres (PostgreSQL)       : Isolated sidecar analytics database
+#   - Valkey (BSD-3-Clause)       : Ephemeral rate-limit & cache store
+#
+# ZERO GoatCounter (EUPL), ZERO AGPL / GPL / SSPL / RSAL / BSL images.
+
+name: quant-analytics-sidecars
+
+services:
+  postgres:
+    image: postgres:17.2-alpine
+    container_name: quantanalytics-postgres
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: ${QUANT_ANALYTICS_PG_USER:-quantanalytics}
+      POSTGRES_PASSWORD: ${QUANT_ANALYTICS_PG_PASSWORD:-quantanalytics_dev_only}
+      POSTGRES_DB: quant_analytics_sidecar
+    ports:
+      - "127.0.0.1:5436:5432"
+    volumes:
+      - quantanalytics_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${QUANT_ANALYTICS_PG_USER:-quantanalytics} -d quant_analytics_sidecar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quantanalytics-net
+
+  valkey:
+    image: valkey/valkey:8.0.2-alpine
+    container_name: quantanalytics-valkey
+    restart: unless-stopped
+    mem_limit: 96m
+    command:
+      - valkey-server
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+    ports:
+      - "127.0.0.1:6383:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - quantanalytics-net
+
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-v2.15.1
+    container_name: quantanalytics-umami
+    restart: unless-stopped
+    mem_limit: 256m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://${QUANT_ANALYTICS_PG_USER:-quantanalytics}:${QUANT_ANALYTICS_PG_PASSWORD:-quantanalytics_dev_only}@postgres:5432/quant_analytics_sidecar"
+      DATABASE_TYPE: "postgresql"
+      APP_SECRET: ${QUANT_ANALYTICS_UMAMI_SECRET:-dev_only_replace_via_openbao}
+      DISABLE_TELEMETRY: "1"
+      TRACKER_SCRIPT_NAME: "qa-telemetry"
+      COLLECT_API_ENDPOINT: "/api/send"
+    ports:
+      - "127.0.0.1:8094:3000"
+    networks:
+      - quantanalytics-net
+
+networks:
+  quantanalytics-net:
+    driver: bridge
+
+volumes:
+  quantanalytics_pg_data:

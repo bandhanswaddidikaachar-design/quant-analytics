@@ -1,0 +1,50 @@
+QuantAnalytics (quantrinitylab/quant-analytics) — Third-Party Notices
+=====================================================================
+
+Copyright (c) 2026 Quantrinity Labs
+
+This product is licensed under the MIT License (see LICENSE).
+It is built as a standalone repository, strictly outside quant-platform
+(ADR-031), and owns its analytics-ingest runtime, sidecar manifests, and
+isolated database schema.
+
+Permissive Sidecar Upstreams (ADR-023, ADR-029)
+-----------------------------------------------
+1. Umami (umami-software/umami)
+   - License: MIT
+   - Pinned Image: ghcr.io/umami-software/umami:postgresql-v2.15.1
+   - Role: Sidecar privacy-first cookieless web & product analytics engine
+   - Repository: https://github.com/umami-software/umami
+   - Note: GoatCounter (EUPL-1.2) is explicitly excluded per ADR-029.
+
+2. PostgreSQL (postgres:17.2-alpine)
+   - License: PostgreSQL License (MIT-style permissive)
+   - Role: Sidecar analytics metadata & event storage
+
+3. Valkey (valkey/valkey:8.0.2-alpine)
+   - License: BSD-3-Clause
+   - Role: Sidecar ephemeral cache / rate-limit store
+
+Runtime Dependencies (Zero External npm Packages — ADR-011)
+------------------------------------------------------------
+The services/analytics-ingest service has ZERO runtime npm dependencies and runs
+strictly on Node.js 24 built-in modules:
+  - node:http (HTTP server)                         Node.js — MIT
+  - node:crypto (SHA-256 salted hashes, CSPRNG)     Node.js — MIT
+  - node:sqlite (WAL privacy-first event store)     Node.js — MIT
+  - node:fs, node:path, node:url                    Node.js — MIT
+Node.js is Copyright Node.js contributors, licensed under the MIT License:
+https://github.com/nodejs/node/blob/main/LICENSE
+
+Consumed Spine Contracts (No Platform App Code Vendored)
+--------------------------------------------------------
+  - @quant/id-sdk      OIDC Authorization Code + PKCE (QuantID issuer)
+  - @quant/events      NATS JetStream envelopes (analytics.conversion_recorded.v1)
+
+Privacy & License Posture
+-------------------------
+- 100% permissive OSS stack (MIT / BSD-3-Clause / PostgreSQL).
+- Zero AGPL / GPL / SSPL / RSAL / BSL / EUPL code is linked, vendored,
+  containerized, or shipped in this repository.
+- Zero third-party tracking cookies, zero raw IP storage, zero PII persistence,
+  and strict DNT / Sec-GPC opt-out enforcement.

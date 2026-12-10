@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "quant-analytics",
+  "wave": "W3",
+  "role": "QuantAnalytics — Privacy-First Cookieless Web/App Analytics, Campaign Journeys, Funnel Conversion Engine, and Umami MIT Sidecar Gateway (ADR-011, ADR-023, ADR-029, ADR-031)",
+  "domains": [
+    "analytics.quantrinity.in"
+  ],
+  "ports": {
+    "analytics-ingest": 4340
+  },
+  "databases": [
+    "quant_analytics"
+  ],
+  "natsPrefix": "quant.analytics",
+  "mcpEndpoint": "/mcp",
+  "upstreams": [
+    {
+      "repo": "umami-software/umami",
+      "license": "MIT",
+      "pattern": "sidecar"
+    }
+  ]
+}

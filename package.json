@@ -1,0 +1,16 @@
+{
+  "name": "quant-analytics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QuantAnalytics — Privacy-First Cookieless Analytics & Umami MIT Gateway (ADR-011, ADR-029, ADR-031)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node services/analytics-ingest/src/index.mjs",
+    "test": "node --test services/analytics-ingest/tests/analytics-ingest.test.mjs",
+    "test:analytics-ingest": "node --test services/analytics-ingest/tests/analytics-ingest.test.mjs"
+  }
+}
